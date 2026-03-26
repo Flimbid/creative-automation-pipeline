@@ -1,0 +1,44 @@
+{
+  "campaign_id": "summer_glow_2026",
+  "campaign_name": "Summer Glow Campaign",
+  "brand": {
+    "primary_colors": ["#FF6B35", "#FFFFFF", "#1A1A2E"],
+    "logo_path": "assets/brand/logo.png",
+    "font_path": "assets/brand/BrandFont-Bold.ttf",
+    "prohibited_words": ["guaranteed", "cure", "free", "#1"]
+  },
+  "products": [
+    {
+      "product_id": "sunscreen_spf50",
+      "product_name": "SunGuard SPF 50",
+      "description": "Lightweight sunscreen bottle on a sunny beach, golden hour lighting, soft sand background, clean product shot",
+      "region": "NL",
+      "language": "nl",
+      "audience": "Women aged 25-40, health-conscious, active lifestyle, Netherlands",
+      "campaign_message": "Voel de gloed deze zomer",
+      "asset_path": null
+    },
+    {
+      "product_id": "sunscreen_spf50",
+      "product_name": "SunGuard SPF 50",
+      "description": "Lightweight sunscreen bottle on a sunny beach, golden hour lighting, soft sand background, clean product shot",
+      "region": "UK",
+      "language": "en",
+      "audience": "Women aged 25-40, health-conscious, active lifestyle, United Kingdom",
+      "campaign_message": "Feel the glow this summer",
+      "asset_path": null
+    },
+    {
+      "product_id": "face_serum",
+      "product_name": "Glow Boost Serum",
+      "description": "Premium vitamin C face serum on white marble surface, minimalist studio lighting, clean aesthetic",
+      "region": "US",
+      "language": "en",
+      "audience": "Skincare enthusiasts aged 28-45, premium buyers, United States",
+      "campaign_message": "Your glow, amplified",
+      "asset_path": "assets/existing/face_serum_hero.png"
+    }
+  ],
+  "aspect_ratios": ["1:1", "9:16", "16:9"],
+  "output_dir": null
+}

@@ -1,0 +1,54 @@
+{
+  "campaign_id": "elite_drive_2026",
+  "campaign_name": "Elite Drive Experience",
+  "brand": {
+    "primary_colors": ["#0A0A0A", "#C0A062", "#FFFFFF"],
+    "logo_path": "assets/brand/luxury_auto_logo.png",
+    "font_path": "assets/brand/LuxuryFont-Bold.ttf",
+    "prohibited_words": ["cheap", "discount", "free", "guaranteed"]
+  },
+  "products": [
+    {
+      "product_id": "lux_sedan_01",
+      "product_name": "Aurelius LX Sedan",
+      "description": "Ultra luxury sedan parked in front of a modern glass mansion at sunset, cinematic lighting, reflective surfaces, high contrast, 8k photorealistic, depth of field, soft shadows, premium lifestyle aesthetic",
+      "region": "US",
+      "language": "en",
+      "audience": "High-income professionals aged 35-60, executives, urban lifestyle, United States",
+      "campaign_message": "Command the road in elegance",
+      "asset_path": null
+    },
+    {
+      "product_id": "lux_suv_02",
+      "product_name": "Vanguard X SUV",
+      "description": "Luxury SUV driving through snowy alpine mountains, dramatic sky, cinematic wide angle shot, motion blur, ultra detailed, winter adventure aesthetic, photorealistic rendering",
+      "region": "CA",
+      "language": "en",
+      "audience": "Affluent families and outdoor enthusiasts, Canada",
+      "campaign_message": "Power meets prestige in every terrain",
+      "asset_path": null
+    },
+    {
+      "product_id": "lux_electric_03",
+      "product_name": "Eon Volt GT",
+      "description": "Futuristic electric sports car in a neon-lit Tokyo street at night, cyberpunk aesthetic, glowing reflections, rain-soaked pavement, ultra realistic, cinematic lighting",
+      "region": "JP",
+      "language": "jp",
+      "audience": "Tech-savvy luxury buyers aged 25-45, Japan metropolitan cities",
+      "campaign_message": "未来を駆ける (Drive the future)",
+      "asset_path": null
+    },
+    {
+      "product_id": "lux_coupe_04",
+      "product_name": "Noir Phantom Coupe",
+      "description": "Luxury coupe on a coastal road in Monaco, golden hour lighting, ocean cliffs, luxury lifestyle vibe, drone perspective, ultra high definition, glossy finish",
+      "region": "FR",
+      "language": "fr",
+      "audience": "Elite luxury buyers, Monaco and South of France",
+      "campaign_message": "L'élégance sans compromis",
+      "asset_path": null
+    }
+  ],
+  "aspect_ratios": ["1:1", "9:16", "16:9"],
+  "output_dir": null
+}

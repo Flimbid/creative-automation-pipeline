@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Automation Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #F7F8FA;
+    --surface:   #FFFFFF;
+    --surface2:  #F3F4F6;
+    --border:    #E5E7EB;
+    --border2:   #D1D5DB;
+    --accent:    #2563EB;
+    --accent2:   #DC2626;
+    --accent3:   #16A34A;
+    --text:      #0F172A;
+    --muted:     #6B7280;
+    --mono:      'DM Mono', monospace;
+    --head:      'Syne', sans-serif;
+    --body:      'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* grid overlay removed — light theme */
+
+  /* ── Subtle top accent bar ── */
+  .blob { display: none; }
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #2563EB 0%, #60A5FA 50%, #2563EB 100%);
+    z-index: 100;
+  }
+
+  /* ── Layout ── */
+  .shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 56px;
+    gap: 24px;
+  }
+  .logo-mark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(37,99,235,0.3);
+  }
+  .logo-icon::before {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    background: #fff;
+    clip-path: polygon(50% 10%, 5% 90%, 95% 90%);
+    opacity: 0.95;
+  }
+  .logo-text {
+    font-family: var(--head);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #0F172A;
+  }
+  .logo-text span { color: var(--accent); }
+  .header-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 20px;
+    margin-top: 3px;
+    background: #fff;
+  }
+
+  /* ── Hero title ── */
+  .hero { margin-bottom: 48px; }
+  .hero h1 {
+    font-family: var(--head);
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    margin-bottom: 10px;
+    color: #0F172A;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 480px;
+    font-weight: 400;
+  }
+
+  /* ── Step pipeline indicator ── */
+  .pipeline-nav {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 48px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .pipeline-nav::-webkit-scrollbar { height: 0; }
+  .pipe-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .pipe-step:hover { background: #EFF6FF; border-radius: 6px; }
+  .pipe-step.active .step-num {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .pipe-step.done .step-num {
+    background: var(--accent3);
+    color: #fff;
+    border-color: var(--accent3);
+  }
+  .step-num {
+    width: 24px; height: 24px;
+    border: 1.5px solid var(--border2);
+    border-radius: 50%;
+    font-family: var(--mono);
+    font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .step-label {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .pipe-step.active .step-label { color: var(--accent); font-weight: 600; }
+  .pipe-step.done .step-label { color: var(--accent3); }
+  .pipe-arrow {
+    color: var(--border2);
+    font-size: 16px;
+    flex-shrink: 0;
+    padding: 0 2px;
+  }
+
+  /* ── Main columns ── */
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .cols { grid-template-columns: 1fr; }
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .card:focus-within { border-color: #BFDBFE; }
+  .card-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-title {
+    font-family: var(--head);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-title .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .card-title .dot.green { background: var(--accent3); }
+  .card-title .dot.red   { background: var(--accent2); }
+  .card-body { padding: 24px 24px 20px; }
+  .card + .card { margin-top: 20px; }
+
+  /* ── Section divider ── */
+  .sect-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* ── Form fields ── */
+  label.field-label {
+    display: block;
+    font-size: 11px;
+    color: #6B7280;
+    margin-bottom: 4px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  label.field-label span {
+    color: var(--accent2);
+    margin-left: 2px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid #D1D5DB;
+    border-radius: 0;
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 13px;
+    padding: 7px 0;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    resize: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+  }
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  textarea:focus {
+    border-bottom-color: var(--accent);
+    box-shadow: 0 2px 0 0 rgba(37,99,235,0.3);
+  }
+  input[type="text"]:not(:placeholder-shown),
+  textarea:not(:placeholder-shown) {
+    border-bottom-color: #374151;
+  }
+  input[type="text"]::placeholder,
+  textarea::placeholder {
+    color: #C4C9D4;
+  }
+  select {
+    width: 100%;
+    background: transparent;
+    border: 1.5px solid #D1D5DB;
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.6;
+    padding-bottom: 8px;
+  }
+
+  .field-group { margin-bottom: 20px; }
+  .field-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
+
+  /* ── File drop zone ── */
+  .drop-zone {
+    border: 1.5px dashed #D1D5DB;
+    border-radius: 10px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    background: transparent;
+  }
+  .drop-zone:hover, .drop-zone.over {
+    border-color: var(--accent);
+    background: #EFF6FF;
+  }
+  .drop-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .drop-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+    display: block;
+    opacity: 0.5;
+  }
+  .drop-main {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .drop-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* ── File list ── */
+  .file-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .file-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+  .file-chip-name { color: #15803D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .file-chip-size { color: var(--muted); margin: 0 10px; flex-shrink: 0; }
+  .file-chip-remove {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 2px;
+    line-height: 1;
+    transition: color 0.15s;
+    flex-shrink: 0;
+  }
+  .file-chip-remove:hover { color: var(--accent2); }
+
+  /* ── Product rows ── */
+  .product-row {
+    background: #FAFBFD;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 18px 18px 8px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .product-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .product-idx {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #1D4ED8;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-weight: 600;
+  }
+  .remove-product {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: var(--body);
+    transition: all 0.15s;
+  }
+  .remove-product:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── Ratio pills ── */
+  .ratio-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ratio-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .ratio-pill input { display: none; }
+  .ratio-label-box {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .ratio-pill input:checked + .ratio-label-box {
+    background: #EFF6FF;
+    border-color: var(--accent);
+    color: #1D4ED8;
+    font-weight: 600;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-family: var(--head);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    outline: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    width: 100%;
+    justify-content: center;
+    padding: 13px;
+    font-size: 13px;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(37,99,235,0.3);
+    transition: all 0.15s;
+  }
+  .btn-primary:hover { background: #1D4ED8; box-shadow: 0 2px 6px rgba(37,99,235,0.4); }
+  .btn-primary:active { transform: scale(0.99); }
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .btn-ghost {
+    background: #fff;
+    color: #374151;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 7px 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: #EFF6FF; }
+
+  /* ── Progress bar ── */
+  .progress-wrap {
+    display: none;
+    margin-top: 16px;
+  }
+  .progress-wrap.show { display: block; }
+  .progress-stages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stage-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .stage-icon { width: 16px; flex-shrink: 0; text-align: center; }
+  .stage-icon.spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .stage-row.done { color: var(--accent3); font-weight: 500; }
+  .stage-row.active { color: var(--accent); font-weight: 500; }
+  .stage-row.err { color: var(--accent2); }
+
+  /* ── Compliance summary ── */
+  .compliance-block {
+    display: none;
+  }
+  .compliance-block.show { display: block; }
+  .compliance-score {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .score-num {
+    font-family: var(--head);
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .score-num.pass { color: #16A34A; }
+  .score-num.fail { color: #DC2626; }
+  .score-label { font-size: 12px; color: var(--muted); }
+  .compliance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .comp-stat {
+    background: #F9FAFB;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .comp-stat-num {
+    font-family: var(--head);
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 2px;
+    color: var(--text);
+  }
+  .comp-stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .flag-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .flag-item {
+    background: var(--surface2);
+    border-left: 3px solid;
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+  .flag-item {
+    background: #FAFAFA;
+  }
+  .flag-item.error   { border-color: #DC2626; background: #FEF2F2; }
+  .flag-item.warning { border-color: #D97706; background: #FFFBEB; }
+  .flag-item-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .flag-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: #FEE2E2;
+    color: #DC2626;
+    font-weight: 600;
+  }
+  .flag-badge.warning { background: #FEF3C7; color: #D97706; }
+  .flag-product { color: var(--muted); font-family: var(--mono); font-size: 11px; }
+  .flag-msg { color: var(--muted); line-height: 1.5; }
+
+  /* ── Output results ── */
+  .output-block { display: none; }
+  .output-block.show { display: block; }
+  .output-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .out-stat {
+    background: #F9FAFB;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .out-stat-num {
+    font-family: var(--head);
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 2px;
+    color: #2563EB;
+  }
+  .out-stat-label { font-size: 11px; color: var(--muted); }
+  .output-tree { display: flex; flex-direction: column; gap: 16px; }
+  .out-product-group {}
+  .out-product-name {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent3);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .out-product-name::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--accent3);
+  }
+  .out-variants { display: flex; flex-direction: column; gap: 6px; }
+  .out-variant {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #F9FAFB;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 12px;
+    gap: 12px;
+    transition: background 0.15s;
+  }
+  .out-variant:hover { background: #EFF6FF; border-color: #BFDBFE; }
+  .out-variant-left { display: flex; align-items: center; gap: 10px; }
+  .out-ratio-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+  .out-path {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 200px;
+  }
+  .out-size { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .out-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--accent);
+    text-decoration: none;
+    padding: 3px 8px;
+    border: 1px solid rgba(124,111,255,0.25);
+    border-radius: 4px;
+    white-space: nowrap;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .out-link:hover { background: rgba(124,111,255,0.1); border-color: var(--accent); }
+  .out-link svg { width: 10px; height: 10px; }
+  .out-file-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: #2563EB;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 340px;
+    transition: color 0.15s;
+  }
+  .out-file-link:hover {
+    color: #1D4ED8;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ── Report links ── */
+  .report-links {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .report-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 11px;
+    color: #374151;
+    text-decoration: none;
+    background: #F9FAFB;
+    transition: all 0.15s;
+    font-family: var(--mono);
+    font-weight: 500;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .report-link:hover { border-color: var(--accent); color: #1D4ED8; background: #EFF6FF; }
+  .report-link .rl-icon { font-size: 14px; }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.3; }
+  .empty-state p { font-size: 12px; font-family: var(--mono); }
+
+  /* ── Toast ── */
+  .toast-wrap {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 13px;
+    color: #1a1d23;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 260px;
+    animation: slideup 0.25s ease;
+    pointer-events: auto;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1), 0 1px 4px rgba(0,0,0,0.06);
+  }
+  @keyframes slideup {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .toast.success { border-left: 3px solid #16A34A; }
+  .toast.error   { border-left: 3px solid #DC2626; }
+  .toast.info    { border-left: 3px solid #2563EB; }
+
+  /* ── Misc ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 18px 0;
+    opacity: 0.8;
+  }
+  .hint {
+    font-size: 11px;
+    color: #9CA3AF;
+    margin-top: 6px;
+    font-family: var(--body);
+  }
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .tag {
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Header -->
+  <header>
+    <div class="logo-mark">
+      <div class="logo-icon"></div>
+      <div>
+        <div class="logo-text">Creative<span>Auto</span></div>
+        <div class="header-tag">v1.0.0 · POC</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Generate campaign<br><em>creatives at scale</em></h1>
+    <p>Upload a brief, configure your products and assets — the pipeline handles the rest.</p>
+  </div>
+
+  <!-- Pipeline nav -->
+  <div class="pipeline-nav" id="pipeNav">
+    <div class="pipe-step active" data-step="0" onclick="goStep(0)">
+      <span class="step-num">1</span>
+      <span class="step-label">Brief</span>
+    </div>
+    <span class="pipe-arrow">›</span>
+    <div class="pipe-step" data-step="1" onclick="goStep(1)">
+      <span class="step-num">2</span>
+      <span class="step-label">Assets</span>
+    </div>
+    <span class="pipe-arrow">›</span>
+    <div class="pipe-step" data-step="2" onclick="goStep(2)">
+      <span class="step-num">3</span>
+      <span class="step-label">Brand</span>
+    </div>
+    <span class="pipe-arrow">›</span>
+    <div class="pipe-step" data-step="3" onclick="goStep(3)">
+      <span class="step-num">4</span>
+      <span class="step-label">Run</span>
+    </div>
+  </div>
+
+  <!-- Main layout -->
+  <div class="cols">
+
+    <!-- LEFT — Form panels -->
+    <div>
+
+      <!-- STEP 0: Campaign Brief -->
+      <div id="step-0">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="dot"></span>Campaign Brief</div>
+            <button class="btn btn-ghost" onclick="loadExampleBrief()">Load example</button>
+          </div>
+          <div class="card-body">
+
+            <div class="sect-label">Core details</div>
+            <div class="field-row field-group">
+              <div>
+                <label class="field-label">Campaign ID <span>*</span></label>
+                <input type="text" id="campaignId" placeholder="summer_glow_2026" oninput="slugify(this)">
+                <div class="hint">lowercase, underscores only</div>
+              </div>
+              <div>
+                <label class="field-label">Campaign name <span>*</span></label>
+                <input type="text" id="campaignName" placeholder="Summer Glow Campaign">
+              </div>
+            </div>
+
+            <div class="hint" style="margin-top:4px">Region, language, audience and campaign message are set per product below — each product can target a different market.</div>
+
+            <div class="divider"></div>
+            <div class="sect-label">Output aspect ratios</div>
+            <div class="ratio-pills field-group">
+              <label class="ratio-pill"><input type="checkbox" value="1:1" checked><span class="ratio-label-box">1:1</span></label>
+              <label class="ratio-pill"><input type="checkbox" value="9:16" checked><span class="ratio-label-box">9:16</span></label>
+              <label class="ratio-pill"><input type="checkbox" value="16:9" checked><span class="ratio-label-box">16:9</span></label>
+              <label class="ratio-pill"><input type="checkbox" value="4:5"><span class="ratio-label-box">4:5</span></label>
+              <label class="ratio-pill"><input type="checkbox" value="1.91:1"><span class="ratio-label-box">1.91:1</span></label>
+            </div>
+
+            <div class="divider"></div>
+            <div class="sect-label">Or upload a JSON/YAML brief directly</div>
+            <div class="drop-zone" id="briefDrop">
+              <input type="file" accept=".json,.yaml,.yml" onchange="handleBriefFile(event)">
+              <span class="drop-icon">📄</span>
+              <div class="drop-main">Drop your brief file here</div>
+              <div class="drop-sub">campaign_brief.json · campaign_brief.yaml</div>
+            </div>
+            <div id="briefFileList" class="file-list"></div>
+          </div>
+        </div>
+
+        <!-- Products -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="dot"></span>Products</div>
+            <button class="btn btn-ghost" onclick="addProduct()">+ Add product</button>
+          </div>
+          <div class="card-body">
+            <div id="productRows"></div>
+            <div id="noProductsHint" class="hint" style="text-align:center;padding:20px 0">
+              Add at least 2 products to run the pipeline.
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="goStep(1)">Continue to Assets →</button>
+      </div>
+
+      <!-- STEP 1: Assets -->
+      <div id="step-1" style="display:none">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="dot green"></span>Hero Images</div>
+          </div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:20px">
+              Upload existing hero images for your products. Any product without an image will be generated via the GenAI API.
+            </p>
+            <div id="assetDropZones"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-ghost" onclick="goStep(0)" style="flex:1">← Back</button>
+          <button class="btn btn-primary" onclick="goStep(2)" style="flex:2;margin-top:0">Continue to Brand →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Brand / Compliance config -->
+      <div id="step-2" style="display:none">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="dot red"></span>Brand & Compliance Config</div>
+            <span style="font-size:11px;color:var(--muted);font-family:var(--mono)">optional</span>
+          </div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:20px">
+              When provided, these settings enable the brand color check, logo presence check, and legal content scan.
+            </p>
+
+            <div class="sect-label">Brand colors</div>
+            <div class="field-group">
+              <label class="field-label">Primary hex colors</label>
+              <input type="text" id="brandColors" placeholder="#FF6B35, #FFFFFF, #1A1A2E">
+              <div class="hint">Comma-separated hex values used by the brand color compliance check</div>
+            </div>
+
+            <div class="sect-label">Brand assets</div>
+            <div class="drop-zone field-group" id="logoDrop">
+              <input type="file" accept=".png,.svg" onchange="handleLogoFile(event)">
+              <span class="drop-icon">🖼</span>
+              <div class="drop-main">Upload brand logo</div>
+              <div class="drop-sub">PNG with transparency · used for logo presence check</div>
+            </div>
+            <div id="logoFileList" class="file-list"></div>
+
+            <div class="drop-zone field-group" id="fontDrop" style="margin-top:12px">
+              <input type="file" accept=".ttf,.otf">
+              <span class="drop-icon">Aa</span>
+              <div class="drop-main">Upload brand font</div>
+              <div class="drop-sub">.ttf or .otf · used for campaign message overlay</div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="sect-label">Legal content check</div>
+            <div class="field-group">
+              <label class="field-label">Prohibited words</label>
+              <input type="text" id="prohibitedWords" placeholder="guaranteed, cure, free, #1">
+              <div class="hint">Comma-separated words flagged in campaign message and creative text</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="dot"></span>GenAI Backend</div>
+          </div>
+          <div class="card-body">
+            <div class="field-row">
+              <div>
+                <label class="field-label">Backend</label>
+                <select id="backend">
+                  <option value="openai">OpenAI — DALL-E 3</option>
+                  <option value="stability">Stability AI</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Output directory</label>
+                <input type="text" id="outputDir" placeholder="outputs/{campaign_id}">
+              </div>
+            </div>
+            <div class="field-group" style="margin-top:12px">
+              <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                <input type="checkbox" id="dryRun" style="width:auto;accent-color:var(--accent)">
+                <span style="font-size:13px">Dry run — skip GenAI API calls, use placeholder images</span>
+              </label>
+              <div class="hint" style="margin-top:6px;margin-left:22px">No API key needed. Useful for testing the full pipeline locally.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-ghost" onclick="goStep(1)" style="flex:1">← Back</button>
+          <button class="btn btn-primary" onclick="goStep(3)" style="flex:2;margin-top:0">Review & Run →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Review & Run -->
+      <div id="step-3" style="display:none">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="dot"></span>Brief preview</div>
+            <button class="btn btn-ghost" onclick="copyBriefJson()">Copy JSON</button>
+          </div>
+          <div class="card-body">
+            <pre id="briefPreview" style="background:transparent;border:none;border-top:2px solid #E5E7EB;border-radius:8px;padding:16px;font-family:var(--mono);font-size:11px;color:#1D4ED8;overflow-x:auto;white-space:pre-wrap;word-break:break-all;line-height:1.8;max-height:320px;overflow-y:auto"></pre>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-ghost" onclick="goStep(2)" style="flex:1">← Back</button>
+          <button class="btn btn-primary" id="runBtn" onclick="runPipeline()" style="flex:2;margin-top:0">
+            ▶ Run Pipeline
+          </button>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-wrap" id="progressWrap">
+          <div class="card" style="margin-top:20px">
+            <div class="card-head">
+              <div class="card-title"><span class="dot"></span>Pipeline running</div>
+              <span id="runTimer" style="font-family:var(--mono);font-size:11px;color:var(--muted)">0s</span>
+            </div>
+            <div class="card-body">
+              <div class="progress-stages" id="stageList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /left -->
+
+    <!-- RIGHT — Live results sidebar -->
+    <div>
+
+      <!-- Compliance summary -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="dot red"></span>Compliance result</div>
+        </div>
+        <div class="card-body">
+          <div class="compliance-block" id="complianceBlock">
+            <div class="compliance-score">
+              <div class="score-num" id="compScore">—</div>
+              <div class="score-label">variants<br>passed</div>
+            </div>
+            <div class="compliance-grid">
+              <div class="comp-stat">
+                <div class="comp-stat-num" id="compTotal" style="color:var(--text)">—</div>
+                <div class="comp-stat-label">Total</div>
+              </div>
+              <div class="comp-stat">
+                <div class="comp-stat-num" id="compPassed" style="color:#1D4ED8">—</div>
+                <div class="comp-stat-label">Passed</div>
+              </div>
+              <div class="comp-stat">
+                <div class="comp-stat-num" id="compFailed" style="color:var(--accent2)">—</div>
+                <div class="comp-stat-label">Failed</div>
+              </div>
+            </div>
+            <div id="flagList" class="flag-list"></div>
+          </div>
+          <div id="compEmptyState" class="empty-state">
+            <div class="empty-icon">⚖</div>
+            <p>Compliance results will<br>appear after the run</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output files -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="dot green"></span>Output files</div>
+        </div>
+        <div class="card-body">
+          <div class="output-block" id="outputBlock">
+            <div class="output-summary">
+              <div class="out-stat">
+                <div class="out-stat-num" id="outVariants">0</div>
+                <div class="out-stat-label">Variants</div>
+              </div>
+              <div class="out-stat">
+                <div class="out-stat-num" id="outDuration" style="color:#1D4ED8">0s</div>
+                <div class="out-stat-label">Duration</div>
+              </div>
+            </div>
+            <div class="output-tree" id="outputTree"></div>
+            <div class="report-links" id="reportLinks"></div>
+          </div>
+          <div id="outEmptyState" class="empty-state">
+            <div class="empty-icon">📁</div>
+            <p>Generated files will<br>appear here after the run</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /right -->
+  </div><!-- /cols -->
+</div><!-- /shell -->
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────
+let products = [];
+let assetFiles = {};   // product_id -> File
+let logoFile   = null;
+let briefFile  = null;
+let runInterval = null;
+let runSeconds  = 0;
+
+// ─────────────────────────────────────────────
+// Navigation
+// ─────────────────────────────────────────────
+function goStep(n) {
+  [0,1,2,3].forEach(i => {
+    document.getElementById('step-'+i).style.display = i===n ? 'block' : 'none';
+  });
+  document.querySelectorAll('.pipe-step').forEach((el, i) => {
+    el.classList.toggle('active', i===n);
+    el.classList.toggle('done', i<n);
+  });
+  if (n===1) buildAssetDropZones();
+  if (n===3) buildBriefPreview();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ─────────────────────────────────────────────
+// Products
+// ─────────────────────────────────────────────
+function addProduct() {
+  const idx = products.length;
+  products.push({ id: '', name: '', description: '', region: '', language: 'en', audience: '', campaign_message: '', asset_path: null });
+  renderProducts();
+}
+
+function removeProduct(idx) {
+  products.splice(idx, 1);
+  renderProducts();
+}
+
+function renderProducts() {
+  const container = document.getElementById('productRows');
+  const hint      = document.getElementById('noProductsHint');
+  hint.style.display = products.length ? 'none' : 'block';
+
+  container.innerHTML = products.map((p, i) => `
+    <div class="product-row" id="prod-${i}">
+      <div class="product-row-head">
+        <span class="product-idx">product_${String(i+1).padStart(2,'0')}</span>
+        <button class="remove-product" onclick="removeProduct(${i})">Remove</button>
+      </div>
+      <div class="field-row field-group">
+        <div>
+          <label class="field-label">Product ID <span>*</span></label>
+          <input type="text" placeholder="face_serum" value="${p.id}"
+            oninput="updateProduct(${i},'id',this.value);slugify(this)">
+        </div>
+        <div>
+          <label class="field-label">Product name <span>*</span></label>
+          <input type="text" placeholder="Glow Boost Serum" value="${p.name}"
+            oninput="updateProduct(${i},'name',this.value)">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Image description (prompt) <span>*</span></label>
+        <textarea placeholder="Premium vitamin C serum on white marble surface, minimalist studio lighting, clean aesthetic..." oninput="updateProduct(${i},'description',this.value)">${p.description}</textarea>
+        <div class="hint">Passed directly into the GenAI image prompt — be specific about setting, lighting, and mood</div>
+      </div>
+      <div class="field-row field-group">
+        <div>
+          <label class="field-label">Region <span>*</span></label>
+          <input type="text" placeholder="NL" value="${p.region}"
+            oninput="updateProduct(${i},'region',this.value.toUpperCase())">
+          <div class="hint">Market code, e.g. NL · UK · US · DE</div>
+        </div>
+        <div>
+          <label class="field-label">Language</label>
+          <select onchange="updateProduct(${i},'language',this.value)">
+            <option value="en" ${p.language==='en'?'selected':''}>en — English</option>
+            <option value="nl" ${p.language==='nl'?'selected':''}>nl — Dutch</option>
+            <option value="de" ${p.language==='de'?'selected':''}>de — German</option>
+            <option value="fr" ${p.language==='fr'?'selected':''}>fr — French</option>
+            <option value="es" ${p.language==='es'?'selected':''}>es — Spanish</option>
+            <option value="fr-CA" ${p.language==='fr-CA'?'selected':''}>fr-CA — French (CA)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Target audience <span>*</span></label>
+        <input type="text" placeholder="Women aged 25-40, health-conscious, Netherlands"
+          value="${p.audience}" oninput="updateProduct(${i},'audience',this.value)">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Campaign message <span>*</span></label>
+        <input type="text" placeholder="Feel the glow this summer" maxlength="120"
+          value="${p.campaign_message}" oninput="updateProduct(${i},'campaign_message',this.value)">
+        <div class="hint">Text overlaid on every creative for this product · max 120 chars</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateProduct(idx, field, value) {
+  products[idx][field] = value;
+}
+
+// ─────────────────────────────────────────────
+// Brief file upload
+// ─────────────────────────────────────────────
+function handleBriefFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  briefFile = file;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = file.name.endsWith('.json')
+        ? JSON.parse(ev.target.result)
+        : parseFallbackYaml(ev.target.result);
+      if (data) populateFromBrief(data);
+      renderBriefFileChip(file);
+    } catch(err) {
+      toast('Could not parse brief file: '+err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function parseFallbackYaml(text) {
+  // Minimal YAML parse for simple key: value (no nested arrays via indented block)
+  // Real projects use js-yaml — this handles the flat fields
+  toast('YAML detected — key fields will be pre-filled where possible.', 'info');
+  const obj = {};
+  text.split('\n').forEach(line => {
+    const m = line.match(/^([a-z_]+):\s*["']?([^"'\n]+)["']?/);
+    if (m) obj[m[1]] = m[2].trim();
+  });
+  return obj;
+}
+
+function populateFromBrief(data) {
+  if (data.campaign_id)      document.getElementById('campaignId').value      = data.campaign_id;
+  if (data.campaign_name)    document.getElementById('campaignName').value    = data.campaign_name;
+  if (data.audience)         document.getElementById('audience').value        = data.audience;
+  if (data.campaign_message) {
+    const el = document.getElementById('campaignMessage');
+    el.value = data.campaign_message;
+    updateCharCount(el);
+  }
+  // region and language are now per-product — handled in products mapping above
+  if (data.products && Array.isArray(data.products)) {
+    products = data.products.map(p => ({
+      id:               p.product_id       || '',
+      name:             p.product_name     || '',
+      description:      p.description      || '',
+      region:           p.region           || '',
+      language:         p.language         || 'en',
+      audience:         p.audience         || '',
+      campaign_message: p.campaign_message || '',
+      asset_path:       p.asset_path       || null,
+    }));
+    renderProducts();
+  }
+  if (data.brand) {
+    if (data.brand.primary_colors) document.getElementById('brandColors').value = data.brand.primary_colors.join(', ');
+    if (data.brand.prohibited_words) document.getElementById('prohibitedWords').value = data.brand.prohibited_words.join(', ');
+  }
+  if (data.aspect_ratios) {
+    document.querySelectorAll('.ratio-pill input').forEach(cb => {
+      cb.checked = data.aspect_ratios.includes(cb.value);
+    });
+  }
+  toast('Brief loaded and form populated.', 'success');
+}
+
+function renderBriefFileChip(file) {
+  const list = document.getElementById('briefFileList');
+  list.innerHTML = `
+    <div class="file-chip">
+      <span class="file-chip-name">${file.name}</span>
+      <span class="file-chip-size">${formatSize(file.size)}</span>
+      <button class="file-chip-remove" onclick="clearBriefFile()">×</button>
+    </div>`;
+}
+
+function clearBriefFile() {
+  briefFile = null;
+  document.getElementById('briefFileList').innerHTML = '';
+}
+
+// ─────────────────────────────────────────────
+// Asset drop zones (per product)
+// ─────────────────────────────────────────────
+function buildAssetDropZones() {
+  const container = document.getElementById('assetDropZones');
+  if (!products.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><p>Add products in Step 1 first</p></div>';
+    return;
+  }
+  container.innerHTML = products.map((p, i) => `
+    <div style="margin-bottom:16px">
+      <div class="sect-label">${p.name || 'Product '+(i+1)} <span style="color:var(--accent);font-family:var(--mono)">${p.id}</span></div>
+      <div class="drop-zone" id="assetDrop-${i}">
+        <input type="file" accept="image/*" onchange="handleAssetFile(event,'${p.id}',${i})">
+        <span class="drop-icon">🖼</span>
+        <div class="drop-main">Drop hero image or click to browse</div>
+        <div class="drop-sub">PNG · JPG · WEBP — leave empty to generate via AI</div>
+      </div>
+      <div id="assetFile-${i}" class="file-list"></div>
+    </div>
+  `).join('');
+}
+
+function handleAssetFile(e, productId, idx) {
+  const file = e.target.files[0];
+  if (!file) return;
+  assetFiles[productId] = file;
+  products[idx].asset_path = file.name;
+  const list = document.getElementById('assetFile-'+idx);
+  list.innerHTML = `
+    <div class="file-chip">
+      <span class="file-chip-name">${file.name}</span>
+      <span class="file-chip-size">${formatSize(file.size)}</span>
+      <button class="file-chip-remove" onclick="clearAssetFile('${productId}',${idx})">×</button>
+    </div>`;
+}
+
+function clearAssetFile(productId, idx) {
+  delete assetFiles[productId];
+  products[idx].asset_path = null;
+  document.getElementById('assetFile-'+idx).innerHTML = '';
+}
+
+// ─────────────────────────────────────────────
+// Logo
+// ─────────────────────────────────────────────
+function handleLogoFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  logoFile = file;
+  document.getElementById('logoFileList').innerHTML = `
+    <div class="file-chip">
+      <span class="file-chip-name">${file.name}</span>
+      <span class="file-chip-size">${formatSize(file.size)}</span>
+      <button class="file-chip-remove" onclick="clearLogoFile()">×</button>
+    </div>`;
+}
+
+function clearLogoFile() {
+  logoFile = null;
+  document.getElementById('logoFileList').innerHTML = '';
+}
+
+// ─────────────────────────────────────────────
+// Brief preview / JSON builder
+// ─────────────────────────────────────────────
+function buildBriefJson() {
+  const ratios = [...document.querySelectorAll('.ratio-pill input:checked')].map(c=>c.value);
+  const colors = document.getElementById('brandColors').value
+    .split(',').map(s=>s.trim()).filter(Boolean);
+  const prohibited = document.getElementById('prohibitedWords').value
+    .split(',').map(s=>s.trim()).filter(Boolean);
+
+  const brief = {
+    campaign_id:   document.getElementById('campaignId').value.trim() || 'my_campaign',
+    campaign_name: document.getElementById('campaignName').value.trim() || 'My Campaign',
+    products: products.map(p => ({
+      product_id:       p.id              || 'product_01',
+      product_name:     p.name            || 'Product',
+      description:      p.description     || '',
+      region:           p.region          || 'US',
+      language:         p.language        || 'en',
+      audience:         p.audience        || '',
+      campaign_message: p.campaign_message || '',
+      asset_path:       p.asset_path      || null,
+    })),
+    aspect_ratios: ratios.length >= 3 ? ratios : ['1:1','9:16','16:9'],
+  };
+
+  if (colors.length || prohibited.length || logoFile) {
+    brief.brand = {};
+    if (colors.length)     brief.brand.primary_colors   = colors;
+    if (logoFile)          brief.brand.logo_path         = 'assets/brand/' + logoFile.name;
+    if (prohibited.length) brief.brand.prohibited_words  = prohibited;
+  }
+
+  const outDir = document.getElementById('outputDir').value.trim();
+  if (outDir) brief.output_dir = outDir;
+
+  return brief;
+}
+
+function buildBriefPreview() {
+  document.getElementById('briefPreview').textContent =
+    JSON.stringify(buildBriefJson(), null, 2);
+}
+
+function copyBriefJson() {
+  navigator.clipboard.writeText(JSON.stringify(buildBriefJson(), null, 2))
+    .then(() => toast('Brief JSON copied to clipboard', 'success'))
+    .catch(() => toast('Copy failed — please copy manually', 'error'));
+}
+
+// ─────────────────────────────────────────────
+// Run pipeline (simulated — wires to backend)
+// ─────────────────────────────────────────────
+const STAGES = [
+  { key:'brief',      label:'Validating campaign brief',        icon:'📋' },
+  { key:'resolve',    label:'Resolving hero images',            icon:'🔍' },
+  { key:'generate',   label:'Generating missing assets via AI', icon:'✨' },
+  { key:'compose',    label:'Composing creative variants',      icon:'🎨' },
+  { key:'compliance', label:'Running compliance checks',        icon:'⚖'  },
+  { key:'report',     label:'Saving run report',                icon:'💾' },
+];
+
+async function runPipeline() {
+  console.log('=== runPipeline() called ===');
+  const brief = buildBriefJson();
+  console.log('campaign_id:', brief.campaign_id);
+  console.log('products:', brief.products.length, brief.products.map(p => p.product_id || p.id));
+  console.log('campaign_message:', brief.campaign_message);
+
+  // Basic validation — each failure logs to console so you can see exactly what blocked it
+  if (!brief.campaign_id) {
+    console.error('BLOCKED: campaign_id is empty');
+    toast('Campaign ID is required', 'error');
+    goStep(0); return;
+  }
+  if (brief.products.length < 2) {
+    console.error('BLOCKED: fewer than 2 products, count=' + brief.products.length);
+    toast('Add at least 2 products before running', 'error');
+    goStep(0); return;
+  }
+  const missingMsg = brief.products.find(p => !p.campaign_message);
+  if (missingMsg) {
+    console.error('BLOCKED: campaign_message missing for ' + (missingMsg.product_id || missingMsg.id));
+    toast('Campaign message required for product "' + (missingMsg.product_id || missingMsg.id) + '"', 'error');
+    goStep(0); return;
+  }
+  const missingRegion = brief.products.find(p => !p.region);
+  if (missingRegion) {
+    console.error('BLOCKED: region missing for ' + (missingRegion.product_id || missingRegion.id));
+    toast('Region required for product "' + (missingRegion.product_id || missingRegion.id) + '"', 'error');
+    goStep(0); return;
+  }
+  const missingAudience = brief.products.find(p => !p.audience);
+  if (missingAudience) {
+    console.error('BLOCKED: audience missing for ' + (missingAudience.product_id || missingAudience.id));
+    toast('Audience required for product "' + (missingAudience.product_id || missingAudience.id) + '"', 'error');
+    goStep(0); return;
+  }
+  console.log('Validation passed — sending POST /api/run...');
+
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Running…';
+
+  // Show progress
+  const wrap = document.getElementById('progressWrap');
+  wrap.classList.add('show');
+
+  const stageList = document.getElementById('stageList');
+  stageList.innerHTML = STAGES.map(s => `
+    <div class="stage-row" id="stage-${s.key}">
+      <span class="stage-icon" id="sicon-${s.key}">○</span>
+      <span>${s.icon} ${s.label}</span>
+    </div>`).join('');
+
+  // Timer
+  runSeconds = 0;
+  clearInterval(runInterval);
+  runInterval = setInterval(() => {
+    runSeconds++;
+    document.getElementById('runTimer').textContent = runSeconds + 's';
+  }, 1000);
+
+  // Animate stages while the real request is in flight
+  const dryRun = document.getElementById('dryRun').checked;
+  const needsGen = products.some(p => !p.asset_path);
+  const timings = [500, 600, needsGen && !dryRun ? 3000 : 400,
+    products.length * brief.aspect_ratios.length * 250,
+    brief.brand ? 700 : 0, 300];
+
+  let cum = 0;
+  STAGES.forEach((s, i) => {
+    if (timings[i] === 0) return;
+    setTimeout(() => markStageActive(s.key), cum);
+    cum += timings[i];
+  });
+
+  // ── Build FormData for the real API call ──────────────────────────
+  const formData = new FormData();
+  formData.append('brief_json', JSON.stringify(brief));
+  formData.append('dry_run',    dryRun ? 'true' : 'false');
+  formData.append('backend',    document.getElementById('backend').value);
+
+  // Attach hero image files keyed by product_id
+  Object.entries(assetFiles).forEach(([productId, file]) => {
+    formData.append(productId, file, file.name);
+  });
+
+  // Attach logo and font if uploaded
+  if (logoFile) formData.append('logo', logoFile, logoFile.name);
+
+  const fontInput = document.querySelector('#fontDrop input[type="file"]');
+  if (fontInput && fontInput.files[0]) {
+    formData.append('font', fontInput.files[0], fontInput.files[0].name);
+  }
+
+  // ── POST to Flask API ─────────────────────────────────────────────
+  try {
+    const response = await fetch('/api/run', {
+      method: 'POST',
+      body:   formData,
+    });
+
+    const data = await response.json();
+
+    // Mark remaining stages done
+    STAGES.forEach(s => markStageDone(s.key));
+    clearInterval(runInterval);
+    btn.disabled = false;
+    btn.textContent = '▶ Run Again';
+
+    if (!data.success) {
+      toast('Pipeline error: ' + (data.error || 'Unknown error'), 'error');
+      STAGES.forEach(s => {
+        const row = document.getElementById('stage-'+s.key);
+        if (row && row.classList.contains('active')) row.classList.add('err');
+      });
+      return;
+    }
+
+    // Render real results from server response
+    if (data.compliance) showComplianceResults(data.compliance, brief);
+    showOutputResults(data.outputs, data.run_report.duration_s, brief, data.run_report);
+    toast('Pipeline completed — ' + data.run_report.total_variants + ' variants generated', 'success');
+
+    setTimeout(() => {
+      document.getElementById('complianceBlock').scrollIntoView({ behavior: 'smooth' });
+    }, 300);
+
+  } catch (err) {
+    clearInterval(runInterval);
+    btn.disabled = false;
+    btn.textContent = '▶ Run Again';
+    toast('Could not reach the server. Is server.py running? (' + err.message + ')', 'error');
+  }
+}
+
+function markStageActive(key) {
+  const el   = document.getElementById('stage-'+key);
+  const icon = document.getElementById('sicon-'+key);
+  if (!el) return;
+  el.classList.add('active');
+  icon.textContent = '◌';
+  icon.classList.add('spin');
+}
+
+function markStageDone(key) {
+  const el   = document.getElementById('stage-'+key);
+  const icon = document.getElementById('sicon-'+key);
+  if (!el) return;
+  el.classList.remove('active');
+  el.classList.add('done');
+  icon.textContent = '✓';
+  icon.classList.remove('spin');
+}
+
+
+// ─────────────────────────────────────────────
+// Render compliance
+// ─────────────────────────────────────────────
+function showComplianceResults(compliance, brief) {
+  if (!brief.brand) return;
+
+  document.getElementById('compEmptyState').style.display = 'none';
+  const block = document.getElementById('complianceBlock');
+  block.classList.add('show');
+
+  const scoreEl = document.getElementById('compScore');
+  scoreEl.textContent = compliance.passed + '/' + compliance.total;
+  scoreEl.className   = 'score-num ' + (compliance.failed === 0 ? 'pass' : 'fail');
+
+  document.getElementById('compTotal').textContent  = compliance.total;
+  document.getElementById('compPassed').textContent = compliance.passed;
+  document.getElementById('compFailed').textContent = compliance.failed;
+
+  const flagList = document.getElementById('flagList');
+  if (!compliance.flags.length) {
+    flagList.innerHTML = `<div style="font-size:12px;color:#1D4ED8;font-family:var(--mono);padding:8px 0">All checks passed ✓</div>`;
+  } else {
+    flagList.innerHTML = compliance.flags.map(f => `
+      <div class="flag-item ${f.severity}">
+        <div class="flag-item-head">
+          <span class="flag-badge ${f.severity}">${f.severity.toUpperCase()}</span>
+          <span class="flag-product">${f.product_id} · ${f.ratio}</span>
+        </div>
+        <div class="flag-msg">[${f.check}] ${f.message}</div>
+      </div>`).join('');
+  }
+}
+
+// ─────────────────────────────────────────────
+// Render output files
+// ─────────────────────────────────────────────
+function showOutputResults(outputs, duration, brief, runReport) {
+  document.getElementById('outEmptyState').style.display = 'none';
+  const block = document.getElementById('outputBlock');
+  block.classList.add('show');
+
+  const totalVariants = Object.values(outputs).reduce((s,r) => s + Object.keys(r).length, 0);
+  document.getElementById('outVariants').textContent = totalVariants;
+  document.getElementById('outDuration').textContent = (typeof duration === 'number' ? duration.toFixed(1) : duration) + 's';
+
+  const tree = document.getElementById('outputTree');
+  tree.innerHTML = Object.entries(outputs).map(([productId, ratioMap]) => {
+    const productName = brief.products.find(p => (p.product_id||p.id) === productId)?.product_name
+                     || brief.products.find(p => (p.product_id||p.id) === productId)?.name
+                     || productId;
+    return `
+      <div class="out-product-group">
+        <div class="out-product-name">${productName} <span style="color:var(--muted)">(${productId})</span></div>
+        <div class="out-variants">
+          ${Object.entries(ratioMap).map(([ratio, info]) => {
+            const fileUrl  = info.url  || info.path || '#';
+            const sizeKb   = info.size_kb || 0;
+            // Show just the filename as the clickable link, full path in tooltip
+            const fullPath = info.path || fileUrl;
+            const fileName = fullPath.split(/[\\/]/).pop() || fullPath;
+            return `
+            <div class="out-variant">
+              <div class="out-variant-left">
+                <span class="out-ratio-badge">${ratio}</span>
+                <a class="out-file-link" href="${fileUrl}" target="_blank" rel="noopener" title="${fullPath}">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" style="width:11px;height:11px;flex-shrink:0">
+                    <path d="M2 10L10 2M5 2h5v5"/>
+                  </svg>
+                  ${fileName}
+                </a>
+              </div>
+              <span class="out-size">${sizeKb} KB</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  // Report links — use real URLs from server if available
+  const rrUrl = runReport?.run_report_url || `outputs/${brief.campaign_id}/run_report.json`;
+  const crUrl = runReport?.compliance_url;
+  document.getElementById('reportLinks').innerHTML = `
+    <a class="report-link" href="${rrUrl}" target="_blank" rel="noopener">
+      <span class="rl-icon">📊</span> run_report.json
+    </a>
+    ${crUrl ? `<a class="report-link" href="${crUrl}" target="_blank" rel="noopener">
+      <span class="rl-icon">⚖</span> compliance_report.json
+    </a>` : ''}`;
+}
+
+// ─────────────────────────────────────────────
+// Load example brief
+// ─────────────────────────────────────────────
+function loadExampleBrief() {
+  document.getElementById('campaignId').value      = 'summer_glow_2026';
+  document.getElementById('campaignName').value    = 'Summer Glow Campaign';
+  document.getElementById('brandColors').value     = '#FF6B35, #FFFFFF, #1A1A2E';
+  document.getElementById('prohibitedWords').value = 'guaranteed, cure, free';
+
+  products = [
+    {
+      id: 'sunscreen_spf50', name: 'SunGuard SPF 50',
+      description: 'Lightweight sunscreen bottle on a sunny beach, golden hour lighting, soft sand background, clean product shot',
+      region: 'NL', language: 'nl',
+      audience: 'Women aged 25-40, health-conscious, active lifestyle, Netherlands',
+      campaign_message: 'Voel de gloed deze zomer',
+      asset_path: null
+    },
+    {
+      id: 'face_serum', name: 'Glow Boost Serum',
+      description: 'Premium vitamin C face serum on white marble surface, minimalist studio lighting, clean aesthetic',
+      region: 'UK', language: 'en',
+      audience: 'Skincare enthusiasts aged 28-45, premium buyers, United Kingdom',
+      campaign_message: 'Your glow, amplified',
+      asset_path: null
+    },
+  ];
+  renderProducts();
+  toast('Example brief loaded', 'success');
+}
+
+// ─────────────────────────────────────────────
+// Utilities
+// ─────────────────────────────────────────────
+function slugify(input) {
+  input.value = input.value.toLowerCase().replace(/[^a-z0-9_\-]/g, '_');
+}
+
+function updateCharCount(input) {
+  document.getElementById('charCount').textContent = input.value.length;
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return Math.round(bytes/1024) + ' KB';
+  return (bytes/1024/1024).toFixed(1) + ' MB';
+}
+
+function toast(msg, type='info') {
+  const wrap = document.getElementById('toastWrap');
+  const el   = document.createElement('div');
+  el.className = 'toast ' + type;
+  const icons = { success:'✓', error:'✕', info:'ℹ' };
+  el.innerHTML = `<span>${icons[type]||'ℹ'}</span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// Drag-over highlight
+document.querySelectorAll('.drop-zone').forEach(z => {
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
+  z.addEventListener('dragleave', () => z.classList.remove('over'));
+  z.addEventListener('drop', () => z.classList.remove('over'));
+});
+
+// Init
+renderProducts();
+</script>
+</body>
+</html>

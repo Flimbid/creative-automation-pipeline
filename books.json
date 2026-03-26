@@ -1,0 +1,64 @@
+{
+  "campaign_id": "world_reads_2026",
+  "campaign_name": "Stories Without Borders",
+  "brand": {
+    "primary_colors": ["#2E4057", "#66A182", "#F6F1E9"],
+    "logo_path": "assets/brand/book_logo.png",
+    "font_path": "assets/brand/SerifClassic.ttf",
+    "prohibited_words": ["guaranteed", "free", "instant success", "#1"]
+  },
+  "products": [
+    {
+      "product_id": "fiction_01",
+      "product_name": "Echoes of Eternity",
+      "description": "Stack of hardcover novels on a wooden desk near a window with warm sunlight, cozy reading atmosphere, steaming coffee cup, shallow depth of field, ultra realistic, soft warm tones",
+      "region": "UK",
+      "language": "en",
+      "audience": "Avid fiction readers aged 25-50, United Kingdom",
+      "campaign_message": "Lose yourself in timeless stories",
+      "asset_path": null
+    },
+    {
+      "product_id": "selfhelp_02",
+      "product_name": "Mindset Mastery",
+      "description": "Minimalist desk setup with an open self-help book, notebook, pen, indoor plant, natural lighting, clean aesthetic, productivity vibe, high detail photorealistic",
+      "region": "US",
+      "language": "en",
+      "audience": "Young professionals and entrepreneurs aged 22-40, United States",
+      "campaign_message": "Transform your thinking, transform your life",
+      "asset_path": null
+    },
+    {
+      "product_id": "academic_03",
+      "product_name": "Data Science Foundations",
+      "description": "Modern workspace with laptop showing code, data charts, textbooks stacked, blue ambient lighting, futuristic academic vibe, ultra sharp details",
+      "region": "IN",
+      "language": "en",
+      "audience": "Students and early career professionals in tech, India",
+      "campaign_message": "Build the future with data",
+      "asset_path": null
+    },
+    {
+      "product_id": "children_04",
+      "product_name": "The Little Explorer",
+      "description": "Colorful children's book with illustrated animals, playful setting, bright lighting, soft textures, joyful atmosphere, Pixar-style, high detail",
+      "region": "AU",
+      "language": "en",
+      "audience": "Parents with children aged 3-8, Australia",
+      "campaign_message": "Adventure begins with a story",
+      "asset_path": null
+    },
+    {
+      "product_id": "cultural_05",
+      "product_name": "Voices of Africa",
+      "description": "Book placed on traditional African fabric with warm earthy tones, cultural patterns, natural lighting, rich textures, storytelling mood, high resolution",
+      "region": "NG",
+      "language": "en",
+      "audience": "Culturally engaged readers and diaspora communities, Nigeria",
+      "campaign_message": "Stories rooted in heritage",
+      "asset_path": null
+    }
+  ],
+  "aspect_ratios": ["1:1", "9:16", "16:9"],
+  "output_dir": null
+}
